@@ -13,7 +13,8 @@ Lightweight, zero-dependency Java Android gaming suite (`com.agateturbo.app`) co
 
 ## Structure
 - `app/` — Zero-dependency pure Java Android app (`minSdk 29`, `targetSdk 34`) with centralized `UiTokens.java` OLED design system
-- `module/` — Companion `agate_gpu_smooth` KernelSU-Next module (`service.sh`, `module.prop`, `webroot/index.html`)
+- `module/` — Companion `agate_gpu_smooth` KernelSU-Next module (`v1.0.0`: `service.sh`, `module.prop`, `webroot/index.html`)
+- `releases/Agate_GPU_Smoothness_v1.0.0.zip` — Ready-to-flash KernelSU-Next / Magisk module zip (`v1.0.0`)
 - `profiles/` — Starter portable profile (`agate_mt6893_mlbb.json`)
 - `design-baseline.json` — `mobile-design-review` audit & score baseline (`Design Score: A-`, `AI Slop Score: A`)
 

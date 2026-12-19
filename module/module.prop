@@ -1,6 +1,6 @@
 id=agate_gpu_smooth
 name=Agate GPU Smoothness (MT6893)
-version=v1.2.1
-versionCode=4
+version=v1.0.0
+versionCode=5
 author=agate-tuning
 description=WebUI + MTK GED/Mali-G77 DVFS & schedutil tuning (hex-safe PowerHAL guard, smoother A78 hold, lighter polling). Keeps all thermal/battery limits intact.
