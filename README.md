@@ -43,6 +43,13 @@ Lightweight, zero-dependency Java Android gaming suite (`com.kagiyama.gameTurbo`
 - `profiles/` — Starter profile (`agate_mt6893_mlbb.json`)
 - `design-baseline.json` — `mobile-design-review` audit & score baseline (`Design Score: A-`, `AI Slop Score: A`)
 
+## Support
+Built by **[@kagiyama](https://github.com/KagiyamaKai)**
+
+[![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/kagiyama)
+
+If this saved you time or smoothed out your games on Xiaomi 11T, consider supporting development at [ko-fi.com/kagiyama](https://ko-fi.com/kagiyama).
+
 ## Notes
 - Core Android, Launcher, Games, and Floating Apps are automatically protected during Smart Boost / Clean RAM.
 - All hardware thermal and battery limiters stay intact.
