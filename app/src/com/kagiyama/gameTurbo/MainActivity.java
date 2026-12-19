@@ -1222,14 +1222,60 @@ public class MainActivity extends Activity {
         persistRow.addView(persistSw);
         fixCard.addView(persistRow);
 
+        LinearLayout aboutCard = flatListCard(root, "About & Support");
+        aboutCard.addView(makeLinkRow("Support on Ko-fi", "ko-fi.com/kagiyama", ACCENT, "https://ko-fi.com/kagiyama"));
+        addRowDivider(aboutCard);
+        aboutCard.addView(makeLinkRow("@kagiyama on GitHub", "github.com/KagiyamaKai/AgateTurboSuite", TXT_PRI, "https://github.com/KagiyamaKai/AgateTurboSuite"));
+
         TextView foot = new TextView(this);
-        foot.setText("Agate Turbo Suite · v1.0.0");
+        foot.setText("Agate Turbo Suite · v1.0.0 · @kagiyama");
         foot.setTextSize(UiTokens.TYPE_LABEL);
         foot.setTextColor(TXT_MUTED);
         foot.setGravity(Gravity.CENTER_HORIZONTAL);
         UiTokens.applyRegular(foot);
-        foot.setPadding(dp(4), dp(4), dp(4), dp(8));
+        foot.setPadding(dp(4), dp(4), dp(4), dp(12));
         root.addView(foot);
+    }
+
+    private LinearLayout makeLinkRow(String titleText, String subtitleText, int titleColor, String url) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setMinimumHeight(dp(56));
+        row.setPadding(0, dp(10), 0, dp(10));
+        row.setBackground(UiTokens.rippleBorderless(this, UiTokens.R_INNER));
+
+        LinearLayout txt = new LinearLayout(this);
+        txt.setOrientation(LinearLayout.VERTICAL);
+        TextView t = new TextView(this);
+        t.setText(titleText);
+        t.setTextColor(titleColor);
+        t.setTextSize(UiTokens.TYPE_TITLE);
+        UiTokens.applyMedium(t);
+        TextView s = new TextView(this);
+        s.setText(subtitleText);
+        s.setTextColor(TXT_MUTED);
+        s.setTextSize(UiTokens.TYPE_LABEL);
+        UiTokens.applyRegular(s);
+        txt.addView(t);
+        txt.addView(s);
+        row.addView(txt, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        TextView arrow = new TextView(this);
+        arrow.setText("↗");
+        arrow.setTextColor(TXT_MUTED);
+        arrow.setTextSize(UiTokens.TYPE_TITLE);
+        arrow.setPadding(dp(12), 0, dp(2), 0);
+        row.addView(arrow);
+
+        row.setOnClickListener(v -> {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            } catch (Throwable ignored) {
+                toast("Could not open browser");
+            }
+        });
+        return row;
     }
 
     private void selectTab(int index, boolean animate) {
