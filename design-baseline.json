@@ -1,0 +1,117 @@
+{
+  "tool": "mobile-design-review",
+  "version": 1,
+  "date": "2026-12-19T15:38:00+08:00",
+  "app": "AgateTurboSuite v1.0.0 (versionCode 22)",
+  "scopeNote": "Native Android Java Views (no package.json/React Native/Expo). Static audit + post-fix tells grep + v2.0.3 live screenshots; v1.0.0 phone screen was asleep (Dozing) during final capture.",
+  "baselineBefore": {
+    "designScore": "B",
+    "designMean": 3.2,
+    "slopScore": "C+",
+    "categories": {
+      "navigation": "A",
+      "screenAnatomy": "C+",
+      "typography": "C+",
+      "colorTheming": "C+",
+      "surfacesGrouping": "C+",
+      "states": "A-",
+      "interactionMotion": "B",
+      "formsInput": "A",
+      "performance": "A",
+      "copyContent": "A-"
+    }
+  },
+  "designScore": "A-",
+  "slopScore": "A",
+  "categories": {
+    "navigation": "A",
+    "screenAnatomy": "A-",
+    "typography": "A",
+    "colorTheming": "A",
+    "surfacesGrouping": "A",
+    "states": "A-",
+    "interactionMotion": "A",
+    "formsInput": "A",
+    "performance": "A",
+    "copyContent": "A"
+  },
+  "findings": [
+    {
+      "id": "FINDING-001",
+      "impact": "high",
+      "category": "surfacesGrouping",
+      "tell": 3,
+      "summary": "Card-in-card-in-border nesting across all 5 tabs",
+      "status": "fixed"
+    },
+    {
+      "id": "FINDING-002",
+      "impact": "high",
+      "category": "colorTheming",
+      "tell": 6,
+      "summary": "95 inline hex colors across 5 files; styles.xml drifted from runtime",
+      "status": "fixed"
+    },
+    {
+      "id": "FINDING-003",
+      "impact": "high",
+      "category": "typography",
+      "tell": null,
+      "summary": "15 ad-hoc font sizes and monospace spam on labels/percentages",
+      "status": "fixed"
+    },
+    {
+      "id": "FINDING-004",
+      "impact": "high",
+      "category": "interactionMotion",
+      "tell": 35,
+      "summary": "Custom GradientDrawable backgrounds removed native ripple press feedback",
+      "status": "fixed"
+    },
+    {
+      "id": "FINDING-005",
+      "impact": "high",
+      "category": "screenAnatomy",
+      "tell": 19,
+      "summary": "18+ interactive buttons below 44dp touch floor",
+      "status": "fixed"
+    },
+    {
+      "id": "FINDING-006",
+      "impact": "medium",
+      "category": "surfacesGrouping",
+      "tell": 11,
+      "summary": "9 inconsistent corner radii (8, 9, 10, 11, 12, 14, 16, 20, 99dp)",
+      "status": "fixed"
+    },
+    {
+      "id": "FINDING-007",
+      "impact": "medium",
+      "category": "screenAnatomy",
+      "tell": 14,
+      "summary": "Hardcoded top/bottom padding instead of WindowInsets",
+      "status": "fixed"
+    },
+    {
+      "id": "FINDING-008",
+      "impact": "medium",
+      "category": "copyContent",
+      "tell": 33,
+      "summary": "4 em-dashes and verbose debug-style footer text",
+      "status": "fixed"
+    },
+    {
+      "id": "FINDING-009",
+      "impact": "medium",
+      "category": "states",
+      "tell": 38,
+      "summary": "Plain text empty states and non-animated usage bars",
+      "status": "fixed"
+    }
+  ],
+  "unverified": [
+    "v1.0.0 live visual screenshots (phone screen was Dozing; wake/unlock to inspect)",
+    "1.3x font scale on device",
+    "landscape OverlayService sidebar screenshots after UiTokens migration"
+  ]
+}

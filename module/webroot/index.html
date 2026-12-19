@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Agate GPU Smoothness</title>
+<style>
+  :root {
+    --bg: #0b0e14;
+    --card: #141923;
+    --card2: #0f131b;
+    --border: #232a3a;
+    --text: #eef2f7;
+    --muted: #8b96ab;
+    --accent: #3b82f6;
+    --accent-soft: rgba(59,130,246,0.16);
+    --ok: #22c55e;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+  }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; padding: 14px 14px 86px; background: var(--bg); color: var(--text); }
+  .header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+  h1 { font-size: 18px; margin: 0; font-weight: 700; letter-spacing: -0.2px; }
+  .sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .badge { font-size: 10.5px; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: rgba(34,197,94,0.14); color: #4ade80; border: 1px solid rgba(34,197,94,0.28); white-space: nowrap; }
+  .badge.off { background: rgba(148,163,184,0.12); color: var(--muted); border-color: var(--border); }
+
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+  .card-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+
+  .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .stat { background: var(--card2); border: 1px solid #1c2230; border-radius: 10px; padding: 10px; }
+  .stat-lbl { font-size: 10.5px; color: var(--muted); }
+  .stat-val { font-size: 18px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .stat-sub { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+  .bar-bg { height: 5px; background: #1f2636; border-radius: 999px; margin-top: 6px; overflow: hidden; }
+  .bar-fill { height: 100%; background: linear-gradient(90deg, #3b82f6, #22c55e); border-radius: 999px; width: 0%; transition: width 0.35s ease; }
+
+  .temps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  .temp-pill { background: var(--card2); border: 1px solid #1c2230; border-radius: 10px; padding: 7px 8px; text-align: center; }
+  .temp-pill .t-lbl { font-size: 10px; color: var(--muted); }
+  .temp-pill .t-val { font-size: 13.5px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 1px; }
+
+  .presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .preset {
+    background: var(--card2); border: 1px solid var(--border); color: var(--text);
+    border-radius: 11px; padding: 10px 6px; text-align: center; cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .preset.active { border-color: var(--accent); background: var(--accent-soft); }
+  .preset .p-name { font-size: 13px; font-weight: 700; }
+  .preset .p-desc { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 0; }
+  .row + .row { border-top: 1px solid #1d2433; }
+  .label { font-size: 13.5px; font-weight: 500; }
+  .desc { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .val-chip { font-size: 12px; font-weight: 700; color: #93c5fd; font-variant-numeric: tabular-nums; min-width: 58px; text-align: right; }
+
+  .slider-row { padding: 9px 0; }
+  .slider-row + .slider-row, .row + .slider-row, .slider-row + .row { border-top: 1px solid #1d2433; }
+  .slider-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+  input[type="range"] { width: 100%; accent-color: var(--accent); height: 22px; margin: 0; }
+
+  /* Toggle switch */
+  .switch { position: relative; display: inline-block; width: 42px; height: 24px; flex-shrink: 0; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .track { position: absolute; inset: 0; background: #262e40; border-radius: 999px; transition: background 0.18s; cursor: pointer; }
+  .track::before { content: ""; position: absolute; height: 18px; width: 18px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: transform 0.18s; }
+  .switch input:checked + .track { background: var(--accent); }
+  .switch input:checked + .track::before { transform: translateX(18px); }
+
+  select {
+    background: var(--card2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 9px; padding: 7px 10px; font-size: 12.5px; font-weight: 500;
+  }
+
+  .btn {
+    background: var(--accent); color: #fff; border: 0; border-radius: 11px;
+    padding: 11px 16px; font-size: 13.5px; font-weight: 600; cursor: pointer;
+  }
+  .btn:active { opacity: 0.85; }
+  .btn.sec { background: #1e2536; color: var(--text); border: 1px solid var(--border); }
+  .btn.sm { padding: 5px 10px; font-size: 11px; border-radius: 8px; }
+
+  .action-bar {
+    position: fixed; left: 0; right: 0; bottom: 0;
+    background: rgba(11,14,20,0.92); backdrop-filter: blur(8px);
+    border-top: 1px solid var(--border); padding: 10px 14px;
+    display: flex; gap: 10px; z-index: 50;
+  }
+  .action-bar .btn { flex: 1; }
+  .action-bar .btn.sec { flex: 0 0 auto; }
+
+  .note { font-size: 11px; color: var(--muted); line-height: 1.45; }
+  .note b { color: #cbd5e1; }
+  pre.log {
+    margin: 8px 0 0; padding: 10px; background: #090c11; border: 1px solid #1c2230;
+    border-radius: 9px; font-size: 10.5px; line-height: 1.45; color: #9fb0cc;
+    max-height: 220px; overflow: auto; white-space: pre-wrap; word-break: break-all;
+  }
+  .hidden { display: none; }
+  #toast {
+    position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%);
+    background: #1e293b; color: #f8fafc; border: 1px solid #334155;
+    padding: 8px 16px; border-radius: 999px; font-size: 12px; font-weight: 500;
+    display: none; z-index: 99; box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>Agate GPU Smoothness</h1>
+    <div class="sub" id="drvLine">MT6893 · Mali-G77 MC9 · r32p1</div>
+  </div>
+  <span class="badge" id="statusBadge">Loading</span>
+</div>
+
+<div class="card">
+  <div class="card-title">
+    <span>Live Monitor</span>
+    <button class="btn sec sm" id="pollBtn">Pause</button>
+  </div>
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-lbl">GPU Clock</div>
+      <div class="stat-val" id="gpuFreq">-- MHz</div>
+      <div class="stat-sub" id="gpuOpp">OPP -- · max 886</div>
+      <div class="bar-bg"><div class="bar-fill" id="gpuLoadBar"></div></div>
+    </div>
+    <div class="stat">
+      <div class="stat-lbl">GPU Load</div>
+      <div class="stat-val" id="gpuLoad">-- %</div>
+      <div class="stat-sub" id="cpuClks">CPU -- / -- / --</div>
+      <div class="bar-bg"><div class="bar-fill" id="gpuUtilBar"></div></div>
+    </div>
+  </div>
+  <div class="temps">
+    <div class="temp-pill"><div class="t-lbl">CPU</div><div class="t-val" id="tCpu">--°C</div></div>
+    <div class="temp-pill"><div class="t-lbl">AP</div><div class="t-val" id="tAp">--°C</div></div>
+    <div class="temp-pill"><div class="t-lbl">Battery</div><div class="t-val" id="tBat">--°C</div></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title"><span>Profile Preset</span><span id="activeProfLbl" style="color:#93c5fd;text-transform:none;letter-spacing:0;">Balanced</span></div>
+  <div class="presets">
+    <div class="preset" data-prof="stock" id="p_stock">
+      <div class="p-name">Stock</div>
+      <div class="p-desc">OEM defaults</div>
+    </div>
+    <div class="preset" data-prof="balanced" id="p_balanced">
+      <div class="p-name">Balanced</div>
+      <div class="p-desc">Recommended</div>
+    </div>
+    <div class="preset" data-prof="gaming" id="p_gaming">
+      <div class="p-name">Gaming</div>
+      <div class="p-desc">Fast ramp</div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title"><span>MTK GED &amp; GPU DVFS</span></div>
+
+  <div class="row">
+    <div>
+      <div class="label">Auto-Reassert vs PowerHAL</div>
+      <div class="desc" id="reassertDesc">Checks every 10s &amp; restores drifted GED/schedutil knobs</div>
+    </div>
+    <label class="switch"><input type="checkbox" id="auto_reassert" checked><span class="track"></span></label>
+  </div>
+
+  <div class="row">
+    <div>
+      <div class="label">GED Game Mode</div>
+      <div class="desc"><code>gx_game_mode</code> · game scheduling heuristic</div>
+    </div>
+    <label class="switch"><input type="checkbox" id="gx_game_mode"><span class="track"></span></label>
+  </div>
+
+  <div class="row">
+    <div>
+      <div class="label">GED Smart Boost</div>
+      <div class="desc"><code>ged_smart_boost</code> · boost under frame pressure</div>
+    </div>
+    <label class="switch"><input type="checkbox" id="ged_smart_boost"><span class="track"></span></label>
+  </div>
+
+  <div class="row">
+    <div>
+      <div class="label">GED GPU Boost</div>
+      <div class="desc"><code>boost_gpu_enable</code> · allow GPU frequency boost</div>
+    </div>
+    <label class="switch"><input type="checkbox" id="boost_gpu_enable"><span class="track"></span></label>
+  </div>
+
+  <div class="slider-row">
+    <div class="slider-head">
+      <span class="label">FB DVFS Threshold</span>
+      <span class="val-chip" id="v_g_fb_dvfs_threshold">70%</span>
+    </div>
+    <div class="desc">Lower ramps GPU up earlier (stock: 80)</div>
+    <input type="range" id="g_fb_dvfs_threshold" min="40" max="95" step="5" value="70">
+  </div>
+
+  <div class="slider-row">
+    <div class="slider-head">
+      <span class="label">Loading DVFS Step</span>
+      <span class="val-chip" id="v_loading_base_dvfs_step">8</span>
+    </div>
+    <div class="desc">OPP levels jumped per load spike (stock: 4)</div>
+    <input type="range" id="loading_base_dvfs_step" min="1" max="20" step="1" value="8">
+  </div>
+
+  <div class="slider-row">
+    <div class="slider-head">
+      <span class="label">Timer DVFS Margin</span>
+      <span class="val-chip" id="v_timer_base_dvfs_margin">40%</span>
+    </div>
+    <div class="desc">Extra GPU headroom buffer (stock: 30)</div>
+    <input type="range" id="timer_base_dvfs_margin" min="10" max="80" step="5" value="40">
+  </div>
+
+  <div class="slider-row">
+    <div class="slider-head">
+      <span class="label">Mali DVFS Period</span>
+      <span class="val-chip" id="v_dvfs_period">50 ms</span>
+    </div>
+    <div class="desc">Polling interval — lower reacts faster (stock: 100 ms)</div>
+    <input type="range" id="dvfs_period" min="20" max="150" step="10" value="50">
+  </div>
+
+  <div class="row">
+    <div>
+      <div class="label">GPU Boost Floor</div>
+      <div class="desc"><code>custom_boost_gpu_freq</code> · minimum boost OPP</div>
+    </div>
+    <select id="custom_boost_gpu_freq">
+      <option value="40">Auto / 350 MHz</option>
+      <option value="35">OPP 35 / 451 MHz</option>
+      <option value="30">OPP 30 / 553 MHz</option>
+      <option value="25">OPP 25 / 654 MHz</option>
+      <option value="20">OPP 20 / 715 MHz</option>
+    </select>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title"><span>CPU Schedutil (Big &amp; Prime)</span></div>
+  <div class="slider-row" style="padding-top:0;">
+    <div class="slider-head">
+      <span class="label">Up Rate Limit</span>
+      <span class="val-chip" id="v_cpu_up">500 µs</span>
+    </div>
+    <div class="desc">Faster clock ramp on draw-call spikes (stock: 1000 µs)</div>
+    <input type="range" id="cpu_up" min="250" max="2000" step="250" value="500">
+  </div>
+  <div class="slider-row">
+    <div class="slider-head">
+      <span class="label">Down Rate Limit</span>
+      <span class="val-chip" id="v_cpu_down">4000 µs</span>
+    </div>
+    <div class="desc">Holds A78 frequency between frames (stock: 1000 µs)</div>
+    <input type="range" id="cpu_down" min="1000" max="24000" step="1000" value="4000">
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title" style="margin-bottom:4px;">
+    <span>Safety &amp; Boot Log</span>
+    <button class="btn sec sm" id="logToggleBtn">Show Log</button>
+  </div>
+  <div class="note">
+    All thermal &amp; battery limiters (<b>gpufreq_limit_table</b>, <b>mi_thermald</b>) remain enabled.
+    Disable this module in KernelSU-Next and reboot to revert everything to stock.
+  </div>
+  <pre class="log hidden" id="logBox">Loading...</pre>
+</div>
+
+<div class="action-bar">
+  <button class="btn sec" id="resetBtn">Reset Stock</button>
+  <button class="btn" id="applyBtn">Save &amp; Apply</button>
+</div>
+
+<div id="toast">Applied</div>
+
+<script>
+const MODDIR = '/data/adb/modules/agate_gpu_smooth';
+const CFG = '/data/adb/agate_gpu_smooth.conf';
+const PIDFILE = '/data/adb/agate_gpu_smooth.pid';
+const STATFILE = '/data/adb/agate_gpu_smooth.reassert';
+
+const PRESETS = {
+  stock: {
+    auto_reassert: 0,
+    gx_game_mode: 0, ged_smart_boost: 0, boost_gpu_enable: 0,
+    g_fb_dvfs_threshold: 80, loading_base_dvfs_step: 4, timer_base_dvfs_margin: 30,
+    dvfs_period: 100, cpu_up: 1000, cpu_down: 1000,
+    gpu_boost_level: -1, custom_boost_gpu_freq: 40
+  },
+  balanced: {
+    auto_reassert: 1,
+    gx_game_mode: 1, ged_smart_boost: 1, boost_gpu_enable: 1,
+    g_fb_dvfs_threshold: 70, loading_base_dvfs_step: 8, timer_base_dvfs_margin: 40,
+    dvfs_period: 50, cpu_up: 500, cpu_down: 4000,
+    gpu_boost_level: -1, custom_boost_gpu_freq: 40
+  },
+  gaming: {
+    auto_reassert: 1,
+    gx_game_mode: 1, ged_smart_boost: 1, boost_gpu_enable: 1,
+    g_fb_dvfs_threshold: 60, loading_base_dvfs_step: 12, timer_base_dvfs_margin: 50,
+    dvfs_period: 30, cpu_up: 500, cpu_down: 16000,
+    gpu_boost_level: 20, custom_boost_gpu_freq: 35
+  }
+};
+
+let currentProfile = 'balanced';
+let polling = true;
+let pollTimer = null;
+let cbSeq = 0;
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.display = 'block';
+  clearTimeout(el._t);
+  el._t = setTimeout(() => { el.style.display = 'none'; }, 2400);
+}
+
+function sh(cmd) {
+  return new Promise(res => {
+    if (typeof ksu === 'undefined' || !ksu.exec) {
+      res({ errno: -1, stdout: '', stderr: 'No KSU bridge' });
+      return;
+    }
+    const cb = '_agpu_cb_' + (++cbSeq);
+    window[cb] = (e, out, err) => {
+      delete window[cb];
+      res({ errno: e, stdout: out || '', stderr: err || '' });
+    };
+    ksu.exec(cmd, '{}', cb);
+  });
+}
+
+function updateLabels() {
+  document.getElementById('v_g_fb_dvfs_threshold').textContent = document.getElementById('g_fb_dvfs_threshold').value + '%';
+  document.getElementById('v_loading_base_dvfs_step').textContent = document.getElementById('loading_base_dvfs_step').value;
+  document.getElementById('v_timer_base_dvfs_margin').textContent = document.getElementById('timer_base_dvfs_margin').value + '%';
+  document.getElementById('v_dvfs_period').textContent = document.getElementById('dvfs_period').value + ' ms';
+  document.getElementById('v_cpu_up').textContent = document.getElementById('cpu_up').value + ' µs';
+  document.getElementById('v_cpu_down').textContent = document.getElementById('cpu_down').value + ' µs';
+}
+
+function setPresetHighlight(name) {
+  currentProfile = name;
+  document.querySelectorAll('.preset').forEach(p => {
+    p.classList.toggle('active', p.dataset.prof === name);
+  });
+  const nice = name === 'custom' ? 'Custom' : (name.charAt(0).toUpperCase() + name.slice(1));
+  document.getElementById('activeProfLbl').textContent = nice;
+}
+
+function fillForm(obj) {
+  document.getElementById('auto_reassert').checked = Number(obj.auto_reassert) === 1;
+  document.getElementById('gx_game_mode').checked = Number(obj.gx_game_mode) === 1;
+  document.getElementById('ged_smart_boost').checked = Number(obj.ged_smart_boost) === 1;
+  document.getElementById('boost_gpu_enable').checked = Number(obj.boost_gpu_enable) === 1;
+  document.getElementById('g_fb_dvfs_threshold').value = obj.g_fb_dvfs_threshold;
+  document.getElementById('loading_base_dvfs_step').value = obj.loading_base_dvfs_step;
+  document.getElementById('timer_base_dvfs_margin').value = obj.timer_base_dvfs_margin;
+  document.getElementById('dvfs_period').value = obj.dvfs_period;
+  document.getElementById('cpu_up').value = obj.cpu_up;
+  document.getElementById('cpu_down').value = obj.cpu_down;
+  const sel = document.getElementById('custom_boost_gpu_freq');
+  const wanted = String(obj.custom_boost_gpu_freq);
+  if ([...sel.options].some(o => o.value === wanted)) sel.value = wanted;
+  else sel.value = '40';
+  updateLabels();
+}
+
+function readForm() {
+  const floor = parseInt(document.getElementById('custom_boost_gpu_freq').value, 10) || 40;
+  return {
+    auto_reassert: document.getElementById('auto_reassert').checked ? 1 : 0,
+    gx_game_mode: document.getElementById('gx_game_mode').checked ? 1 : 0,
+    ged_smart_boost: document.getElementById('ged_smart_boost').checked ? 1 : 0,
+    boost_gpu_enable: document.getElementById('boost_gpu_enable').checked ? 1 : 0,
+    g_fb_dvfs_threshold: parseInt(document.getElementById('g_fb_dvfs_threshold').value, 10),
+    loading_base_dvfs_step: parseInt(document.getElementById('loading_base_dvfs_step').value, 10),
+    timer_base_dvfs_margin: parseInt(document.getElementById('timer_base_dvfs_margin').value, 10),
+    dvfs_period: parseInt(document.getElementById('dvfs_period').value, 10),
+    cpu_up: parseInt(document.getElementById('cpu_up').value, 10),
+    cpu_down: parseInt(document.getElementById('cpu_down').value, 10),
+    gpu_boost_level: currentProfile === 'gaming' ? 20 : -1,
+    custom_boost_gpu_freq: floor
+  };
+}
+
+async function saveAndApply(profName) {
+  const v = readForm();
+  const profile = profName || currentProfile || 'custom';
+  const cfgText = [
+    `PROFILE=${profile}`,
+    `AUTO_REASSERT=${v.auto_reassert}`,
+    `GX_GAME_MODE=${v.gx_game_mode}`,
+    `GED_SMART_BOOST=${v.ged_smart_boost}`,
+    `BOOST_GPU_ENABLE=${v.boost_gpu_enable}`,
+    `G_FB_DVFS_THRESHOLD=${v.g_fb_dvfs_threshold}`,
+    `LOADING_BASE_DVFS_STEP=${v.loading_base_dvfs_step}`,
+    `TIMER_BASE_DVFS_MARGIN=${v.timer_base_dvfs_margin}`,
+    `DVFS_PERIOD=${v.dvfs_period}`,
+    `CPU_UP_RATE_LIMIT_US=${v.cpu_up}`,
+    `CPU_DOWN_RATE_LIMIT_US=${v.cpu_down}`,
+    `GPU_BOOST_LEVEL=${v.gpu_boost_level}`,
+    `CUSTOM_BOOST_GPU_FREQ=${v.custom_boost_gpu_freq}`
+  ].join('\n');
+
+  const cmd = `mkdir -p /data/adb && cat << 'EOF_C' > ${CFG}\n${cfgText}\nEOF_C\nchmod 600 ${CFG}\nsh ${MODDIR}/service.sh --now`;
+  const r = await sh(cmd);
+  if (r.errno === 0) {
+    setPresetHighlight(profile);
+    const badge = document.getElementById('statusBadge');
+    badge.textContent = profile === 'stock' ? 'Stock' : 'Active';
+    badge.classList.toggle('off', profile === 'stock');
+    toast('Saved & applied (' + profile + ')');
+    await pollStats();
+    if (!document.getElementById('logBox').classList.contains('hidden')) await loadLog();
+  } else {
+    toast('Error: ' + (r.stderr || r.errno));
+  }
+}
+
+async function loadInitial() {
+  const r = await sh(`
+    echo "GX=$(cat /sys/module/ged/parameters/gx_game_mode 2>/dev/null)"
+    echo "SB=$(cat /sys/module/ged/parameters/ged_smart_boost 2>/dev/null)"
+    echo "BE=$(cat /sys/module/ged/parameters/boost_gpu_enable 2>/dev/null)"
+    echo "TH=$(cat /sys/module/ged/parameters/g_fb_dvfs_threshold 2>/dev/null)"
+    echo "ST=$(cat /sys/kernel/ged/hal/loading_base_dvfs_step 2>/dev/null)"
+    echo "TM=$(cat /sys/kernel/ged/hal/timer_base_dvfs_margin 2>/dev/null)"
+    echo "DP=$(cat /sys/devices/platform/13000000.mali/dvfs_period 2>/dev/null)"
+    echo "CU=$(cat /sys/devices/system/cpu/cpufreq/policy4/schedutil/up_rate_limit_us 2>/dev/null)"
+    echo "CD=$(cat /sys/devices/system/cpu/cpufreq/policy4/schedutil/down_rate_limit_us 2>/dev/null)"
+    echo "BL=$(cat /sys/kernel/ged/hal/gpu_boost_level 2>/dev/null)"
+    echo "BF=$(cat /sys/kernel/ged/hal/custom_boost_gpu_freq 2>/dev/null)"
+    echo "PR=$(grep '^PROFILE=' ${CFG} 2>/dev/null | cut -d= -f2)"
+    echo "AR=$(grep '^AUTO_REASSERT=' ${CFG} 2>/dev/null | cut -d= -f2)"
+    echo "DPID=$(cat ${PIDFILE} 2>/dev/null)"
+    echo "DCNT=$(cat ${STATFILE} 2>/dev/null)"
+    echo "VK=$(getprop ro.hardware.vulkan)"
+    echo "GI=$(cat /sys/class/misc/mali0/device/gpuinfo 2>/dev/null)"
+  `);
+  const badge = document.getElementById('statusBadge');
+  if (r.errno !== 0) {
+    badge.textContent = 'No KSU';
+    badge.classList.add('off');
+    return;
+  }
+  const map = {};
+  r.stdout.split(/\r?\n/).forEach(l => {
+    const idx = l.indexOf('=');
+    if (idx > 0) map[l.slice(0, idx).trim()] = l.slice(idx + 1).trim();
+  });
+  const live = {
+    auto_reassert: (map.AR !== undefined && map.AR !== '') ? map.AR : (map.PR === 'stock' ? 0 : 1),
+    gx_game_mode: map.GX || 0,
+    ged_smart_boost: map.SB || 0,
+    boost_gpu_enable: map.BE || 0,
+    g_fb_dvfs_threshold: map.TH || 80,
+    loading_base_dvfs_step: map.ST || 4,
+    timer_base_dvfs_margin: map.TM || 30,
+    dvfs_period: map.DP || 100,
+    cpu_up: map.CU || 1000,
+    cpu_down: map.CD || 1000,
+    gpu_boost_level: map.BL || -1,
+    custom_boost_gpu_freq: map.BF || 40
+  };
+  fillForm(live);
+  const prof = map.PR || (Number(live.gx_game_mode) === 1 ? 'balanced' : 'stock');
+  setPresetHighlight(prof);
+  badge.textContent = prof === 'stock' ? 'Stock' : 'Active';
+  badge.classList.toggle('off', prof === 'stock');
+  if (map.GI) {
+    document.getElementById('drvLine').textContent = `MT6893 · ${map.GI.replace(/\s+0x.*/, '')} · Vulkan 1.1`;
+  }
+  const rd = document.getElementById('reassertDesc');
+  if (map.DPID) {
+    rd.textContent = `Guard running · restored ${map.DCNT || 0}× since boot`;
+  } else {
+    rd.textContent = 'Checks every 10s & restores drifted GED/schedutil knobs';
+  }
+}
+
+async function pollStats() {
+  const r = await sh(`
+    echo "GF=$(cat /sys/kernel/ged/hal/current_freqency 2>/dev/null)"
+    echo "GU=$(cat /sys/kernel/ged/hal/gpu_utilization 2>/dev/null)"
+    echo "C0=$(cat /sys/devices/system/cpu/cpufreq/policy0/scaling_cur_freq 2>/dev/null)"
+    echo "C4=$(cat /sys/devices/system/cpu/cpufreq/policy4/scaling_cur_freq 2>/dev/null)"
+    echo "C7=$(cat /sys/devices/system/cpu/cpufreq/policy7/scaling_cur_freq 2>/dev/null)"
+    for z in /sys/class/thermal/thermal_zone*; do
+      t=$(cat "$z/type" 2>/dev/null)
+      case "$t" in
+        mtktscpu) echo "TC=$(cat "$z/temp" 2>/dev/null)" ;;
+        mtktsAP)  echo "TA=$(cat "$z/temp" 2>/dev/null)" ;;
+        battery)  echo "TB=$(cat "$z/temp" 2>/dev/null)" ;;
+      esac
+    done
+    echo "DPID=$(cat ${PIDFILE} 2>/dev/null)"
+    echo "DCNT=$(cat ${STATFILE} 2>/dev/null)"
+  `);
+  if (r.errno !== 0) return;
+  const m = {};
+  r.stdout.split(/\r?\n/).forEach(l => {
+    const i = l.indexOf('=');
+    if (i > 0) m[l.slice(0, i).trim()] = l.slice(i + 1).trim();
+  });
+  if (m.GF) {
+    const parts = m.GF.split(/\s+/);
+    const opp = parts[0] || '--';
+    const mhz = parts[1] ? Math.round(parseInt(parts[1], 10) / 1000) : 0;
+    document.getElementById('gpuFreq').textContent = mhz + ' MHz';
+    document.getElementById('gpuOpp').textContent = `OPP ${opp} · max 886`;
+    const pct = Math.max(0, Math.min(100, Math.round(((mhz - 350) / (886 - 350)) * 100)));
+    document.getElementById('gpuLoadBar').style.width = pct + '%';
+  }
+  if (m.GU) {
+    const load = parseInt(m.GU.split(/\s+/)[0], 10) || 0;
+    document.getElementById('gpuLoad').textContent = load + ' %';
+    document.getElementById('gpuUtilBar').style.width = Math.max(0, Math.min(100, load)) + '%';
+  }
+  const fG = x => x ? (parseInt(x, 10) / 1e6).toFixed(2) : '--';
+  document.getElementById('cpuClks').textContent = `CPU ${fG(m.C0)} / ${fG(m.C4)} / ${fG(m.C7)} GHz`;
+  const fT = x => x ? (parseInt(x, 10) / 1000).toFixed(1) + '°C' : '--°C';
+  document.getElementById('tCpu').textContent = fT(m.TC);
+  document.getElementById('tAp').textContent = fT(m.TA);
+  document.getElementById('tBat').textContent = fT(m.TB);
+  const rd = document.getElementById('reassertDesc');
+  if (rd) {
+    rd.textContent = m.DPID
+      ? `Guard running · restored ${m.DCNT || 0}× since boot`
+      : 'Checks every 10s & restores drifted GED/schedutil knobs';
+  }
+}
+
+async function loadLog() {
+  const r = await sh(`cat ${MODDIR}/tuning.log 2>/dev/null || echo "No boot log yet."`);
+  document.getElementById('logBox').textContent = r.stdout.trim() || 'No boot log yet.';
+}
+
+function startPolling() {
+  clearInterval(pollTimer);
+  pollTimer = setInterval(() => { if (polling && !document.hidden) pollStats(); }, 3000);
+}
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && polling) pollStats();
+});
+
+document.querySelectorAll('.preset').forEach(el => {
+  el.onclick = () => {
+    const name = el.dataset.prof;
+    fillForm(PRESETS[name]);
+    setPresetHighlight(name);
+    toast(name.charAt(0).toUpperCase() + name.slice(1) + ' selected — tap Save & Apply');
+  };
+});
+
+document.querySelectorAll('input[type="range"], input[type="checkbox"], select').forEach(el => {
+  el.addEventListener('input', () => { updateLabels(); setPresetHighlight('custom'); });
+  el.addEventListener('change', () => { updateLabels(); setPresetHighlight('custom'); });
+});
+
+document.getElementById('applyBtn').onclick = () => saveAndApply(currentProfile);
+document.getElementById('resetBtn').onclick = () => {
+  fillForm(PRESETS.stock);
+  saveAndApply('stock');
+};
+document.getElementById('pollBtn').onclick = (e) => {
+  polling = !polling;
+  e.target.textContent = polling ? 'Pause' : 'Resume';
+  if (polling) pollStats();
+};
+document.getElementById('logToggleBtn').onclick = async (e) => {
+  const box = document.getElementById('logBox');
+  box.classList.toggle('hidden');
+  e.target.textContent = box.classList.contains('hidden') ? 'Show Log' : 'Hide Log';
+  if (!box.classList.contains('hidden')) await loadLog();
+};
+
+loadInitial().then(() => { pollStats(); startPolling(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+{
+  "schema": "agate-turbo/v1",
+  "id": "agate_mlbb_120hz",
+  "name": "MLBB 120Hz",
+  "author": "agate-tuning",
+  "targetDevice": "agate/amber (MT6893)",
+  "notes": "Smooth MLBB 120Hz profile with 16 ms A78 hold, Saturated wide-gamut panel, and Gmail/CloudService hog cleanup.",
+  "agateGpuModule": {
+    "autoReassert": 1,
+    "gxGameMode": 1,
+    "gedSmartBoost": 1,
+    "boostGpuEnable": 1,
+    "fbThreshold": 60,
+    "loadingStep": 12,
+    "timerMargin": 50,
+    "dvfsPeriod": 30,
+    "cpuUpUs": 500,
+    "cpuDownUs": 16000,
+    "gpuBoostLevel": 20,
+    "customBoostOpp": 35
+  },
+  "displayAndOverlay": {
+    "colorMode": 2,
+    "saturation": 1.05,
+    "refreshHz": 120,
+    "lockBrightness": false,
+    "enableDnd": true,
+    "showHudPill": true,
+    "showCrosshair": false
+  },
+  "customSysfs": {
+    "/sys/kernel/ged/hal/loading_base_dvfs_step": "12",
+    "/sys/kernel/ged/hal/timer_base_dvfs_margin": "50",
+    "/sys/devices/platform/13000000.mali/dvfs_period": "30"
+  },
+  "killPackages": [
+    "com.google.android.gm",
+    "com.miui.cloudservice"
+  ]
+}

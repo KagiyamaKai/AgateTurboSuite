@@ -1,0 +1,11 @@
+# Build artifacts & signing keys (never commit private keystores)
+build/
+*.jks
+*.keystore
+*.idsig
+*.apk
+
+# Local / IDE files
+.DS_Store
+Thumbs.db
+*.log
