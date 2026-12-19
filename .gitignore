@@ -4,6 +4,7 @@ build/
 *.keystore
 *.idsig
 *.apk
+!releases/*.apk
 
 # Local / IDE files
 .DS_Store
