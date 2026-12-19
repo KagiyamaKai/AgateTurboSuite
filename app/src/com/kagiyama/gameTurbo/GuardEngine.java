@@ -1,4 +1,4 @@
-package com.agateturbo.app;
+package com.kagiyama.gameTurbo;
 
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -19,7 +19,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public final class GuardEngine {
-    private static final String SELF_PKG = "com.agateturbo.app";
+    private static final String SELF_PKG = "com.kagiyama.gameTurbo";
     private static final String KEY_SHIELDED = "guard_shielded_pkgs";
 
     private static final Set<String> HARD_LOCKED = new HashSet<>();

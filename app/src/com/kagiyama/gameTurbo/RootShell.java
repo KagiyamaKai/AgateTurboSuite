@@ -1,4 +1,4 @@
-package com.agateturbo.app;
+package com.kagiyama.gameTurbo;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -227,7 +227,7 @@ public final class RootShell {
             for (String pkg : killPkgs) {
                 String clean = pkg.trim();
                 if (!clean.matches("^[A-Za-z0-9_.]+$")) continue;
-                if (clean.equals(gamePkg) || clean.equals("com.agateturbo.app") || clean.startsWith("com.android.systemui")) continue;
+                if (clean.equals(gamePkg) || clean.equals("com.kagiyama.gameTurbo") || clean.startsWith("com.android.systemui")) continue;
                 sb.append("am force-stop ").append(clean).append(" 2>/dev/null || true\n");
             }
         }

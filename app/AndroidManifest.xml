@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.agateturbo.app"
+    package="com.kagiyama.gameTurbo"
     android:versionCode="22"
     android:versionName="1.0.0">
 

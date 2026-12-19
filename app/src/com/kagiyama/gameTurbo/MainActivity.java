@@ -1,4 +1,4 @@
-package com.agateturbo.app;
+package com.kagiyama.gameTurbo;
 
 import android.app.Activity;
 import android.app.AlertDialog;

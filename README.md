@@ -3,12 +3,12 @@
 > **Xiaomi 11T Only (`agate` / `amber`, MT6893).**
 > Built and tested specifically for the **Xiaomi 11T** (MediaTek Dimensity 1200, Mali-G77 MC9, KernelSU-Next). Do **not** flash the companion module on other devices.
 
-Lightweight, zero-dependency Java Android gaming suite (`com.agateturbo.app`) combining a minimalist floating **Game Turbo sidebar**, **ProcessGuard** smart RAM manager, portable JSON tuning profiles, **Body / Chip** temperature sensors, and **OLED display fixes**.
+Lightweight, zero-dependency Java Android gaming suite (`com.kagiyama.gameTurbo`) combining a minimalist floating **Game Turbo sidebar**, **ProcessGuard** smart RAM manager, portable JSON tuning profiles, **Body / Chip** temperature sensors, and **OLED display fixes**.
 
 ## Downloads (`v1.0.0`)
 | Asset | Description |
 |---|---|
-| [`releases/AgateTurboSuite-v1.0.0.apk`](releases/AgateTurboSuite-v1.0.0.apk) | Signed app APK (`com.agateturbo.app`, `v1.0.0`, `minSdk 29`, `targetSdk 34`) |
+| [`releases/AgateTurboSuite-v1.0.0.apk`](releases/AgateTurboSuite-v1.0.0.apk) | Signed app APK (`com.kagiyama.gameTurbo`, `v1.0.0`, `minSdk 29`, `targetSdk 34`) |
 | [`releases/Agate_GPU_Smoothness_v1.0.0.zip`](releases/Agate_GPU_Smoothness_v1.0.0.zip) | Flashable KernelSU-Next / Magisk companion module (`agate_gpu_smooth`, `v1.0.0`) |
 
 ## Screenshots
@@ -32,7 +32,7 @@ Lightweight, zero-dependency Java Android gaming suite (`com.agateturbo.app`) co
 
 ## Compatibility
 - **Device:** **Xiaomi 11T ONLY** (`agate` / `amber`, MediaTek Dimensity 1200 `MT6893`, Mali-G77 MC9)
-- **Root:** KernelSU / KernelSU-Next (grant Superuser to `com.agateturbo.app`)
+- **Root:** KernelSU / KernelSU-Next (grant Superuser to `com.kagiyama.gameTurbo`)
 - **Permission:** Display over other apps (`SYSTEM_ALERT_WINDOW`) for the floating sidebar
 
 ## Structure

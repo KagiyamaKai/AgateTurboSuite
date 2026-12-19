@@ -1,4 +1,4 @@
-package com.agateturbo.app;
+package com.kagiyama.gameTurbo;
 
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -38,9 +38,9 @@ import java.util.Locale;
 import java.util.Set;
 
 public class OverlayService extends Service {
-    public static final String ACTION_STOP = "com.agateturbo.app.STOP_OVERLAY";
-    public static final String ACTION_PREVIEW = "com.agateturbo.app.PREVIEW_SIDEBAR";
-    public static final String ACTION_REFRESH = "com.agateturbo.app.REFRESH_OVERLAY";
+    public static final String ACTION_STOP = "com.kagiyama.gameTurbo.STOP_OVERLAY";
+    public static final String ACTION_PREVIEW = "com.kagiyama.gameTurbo.PREVIEW_SIDEBAR";
+    public static final String ACTION_REFRESH = "com.kagiyama.gameTurbo.REFRESH_OVERLAY";
     public static final String ACTION_GAME_PKG = "game_pkg";
     private static final String CH_ID = "agate_turbo_overlay";
     private static volatile boolean running = false;
