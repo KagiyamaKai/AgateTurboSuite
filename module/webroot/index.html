@@ -2,110 +2,427 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
 <title>Agate GPU Smoothness</title>
 <style>
   :root {
-    --bg: #0b0e14;
-    --card: #141923;
-    --card2: #0f131b;
-    --border: #232a3a;
-    --text: #eef2f7;
-    --muted: #8b96ab;
-    --accent: #3b82f6;
-    --accent-soft: rgba(59,130,246,0.16);
+    --canvas: #09090b;
+    --nav: #0c0c0f;
+    --surface: #131317;
+    --surface-alt: #1c1c22;
+    --hairline: rgba(255, 255, 255, 0.09);
+    --divider: rgba(255, 255, 255, 0.06);
+    --txt-1: #f4f4f5;
+    --txt-2: #a1a1aa;
+    --txt-3: #71717a;
+    --accent: #38bdf8;
+    --accent-tint: rgba(56, 189, 248, 0.14);
+    --accent-stroke: rgba(56, 189, 248, 0.34);
     --ok: #22c55e;
-    --warn: #f59e0b;
-    --danger: #ef4444;
+    --ok-tint: rgba(34, 197, 94, 0.12);
+    --ok-stroke: rgba(34, 197, 94, 0.28);
+    --r-section: 14px;
+    --r-control: 10px;
+    --r-inner: 8px;
+    --r-pill: 99px;
   }
-  * { box-sizing: border-box; font-family: system-ui, -apple-system, Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-  body { margin: 0; padding: 14px 14px 86px; background: var(--bg); color: var(--text); }
-  .header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
-  h1 { font-size: 18px; margin: 0; font-weight: 700; letter-spacing: -0.2px; }
-  .sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
-  .badge { font-size: 10.5px; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: rgba(34,197,94,0.14); color: #4ade80; border: 1px solid rgba(34,197,94,0.28); white-space: nowrap; }
-  .badge.off { background: rgba(148,163,184,0.12); color: var(--muted); border-color: var(--border); }
 
-  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
-  .card-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  * {
+    box-sizing: border-box;
+    font-family: system-ui, -apple-system, Roboto, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
 
-  .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-  .stat { background: var(--card2); border: 1px solid #1c2230; border-radius: 10px; padding: 10px; }
-  .stat-lbl { font-size: 10.5px; color: var(--muted); }
-  .stat-val { font-size: 18px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
-  .stat-sub { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
-  .bar-bg { height: 5px; background: #1f2636; border-radius: 999px; margin-top: 6px; overflow: hidden; }
-  .bar-fill { height: 100%; background: linear-gradient(90deg, #3b82f6, #22c55e); border-radius: 999px; width: 0%; transition: width 0.35s ease; }
+  body {
+    margin: 0;
+    padding: calc(env(safe-area-inset-top, 0px) + 14px) 16px calc(env(safe-area-inset-bottom, 0px) + 88px);
+    background: var(--canvas);
+    color: var(--txt-1);
+    font-size: 12.5px;
+    line-height: 1.4;
+  }
 
-  .temps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
-  .temp-pill { background: var(--card2); border: 1px solid #1c2230; border-radius: 10px; padding: 7px 8px; text-align: center; }
-  .temp-pill .t-lbl { font-size: 10px; color: var(--muted); }
-  .temp-pill .t-val { font-size: 13.5px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 1px; }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  h1 {
+    font-size: 21px;
+    margin: 0;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--txt-1);
+  }
+  .sub {
+    font-size: 10.5px;
+    color: var(--txt-3);
+    margin-top: 2px;
+  }
+  .badge {
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: var(--r-pill);
+    background: var(--ok-tint);
+    color: var(--ok);
+    border: 1px solid var(--ok-stroke);
+    white-space: nowrap;
+  }
+  .badge.off {
+    background: var(--surface-alt);
+    color: var(--txt-2);
+    border-color: var(--hairline);
+  }
 
-  .presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .sec-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 4px 6px;
+  }
+  .sec-lbl {
+    font-size: 10.5px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--txt-3);
+  }
+  .sec-meta {
+    font-size: 10.5px;
+    font-weight: 500;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .group {
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-section);
+    padding: 14px 16px;
+    margin-bottom: 16px;
+  }
+  .group.flush {
+    padding: 4px 16px;
+  }
+
+  /* Flat telemetry band (no nested card-in-card boxes) */
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--divider);
+  }
+  .metric-lbl {
+    font-size: 10.5px;
+    color: var(--txt-3);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .metric-val {
+    font-size: 21px;
+    font-weight: 700;
+    margin-top: 2px;
+    color: var(--txt-1);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+  .metric-sub {
+    font-size: 10.5px;
+    color: var(--txt-2);
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+  .bar-bg {
+    height: 3px;
+    background: rgba(255, 255, 255, 0.10);
+    border-radius: var(--r-pill);
+    margin-top: 8px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: var(--r-pill);
+    width: 0%;
+    transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .temps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    padding-top: 12px;
+  }
+  .temp-item {
+    text-align: center;
+  }
+  .temp-item + .temp-item {
+    border-left: 1px solid var(--divider);
+  }
+  .t-lbl {
+    font-size: 10.5px;
+    color: var(--txt-3);
+    letter-spacing: 0.04em;
+  }
+  .t-val {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--txt-1);
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Segmented preset rail */
+  .seg {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    padding: 4px;
+    background: var(--surface-alt);
+    border-radius: var(--r-control);
+  }
   .preset {
-    background: var(--card2); border: 1px solid var(--border); color: var(--text);
-    border-radius: 11px; padding: 10px 6px; text-align: center; cursor: pointer;
-    transition: border-color 0.15s, background 0.15s;
+    background: transparent;
+    border: 0;
+    color: var(--txt-2);
+    border-radius: var(--r-inner);
+    min-height: 44px;
+    padding: 6px 4px;
+    text-align: center;
+    cursor: pointer;
+    transition: background 0.16s ease, color 0.16s ease, transform 0.12s ease;
   }
-  .preset.active { border-color: var(--accent); background: var(--accent-soft); }
-  .preset .p-name { font-size: 13px; font-weight: 700; }
-  .preset .p-desc { font-size: 10px; color: var(--muted); margin-top: 2px; }
+  .preset:active { transform: scale(0.97); }
+  .preset.active {
+    background: var(--accent);
+    color: var(--canvas);
+  }
+  .preset .p-name {
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .preset .p-desc {
+    font-size: 10.5px;
+    opacity: 0.72;
+    margin-top: 1px;
+  }
 
-  .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 0; }
-  .row + .row { border-top: 1px solid #1d2433; }
-  .label { font-size: 13.5px; font-weight: 500; }
-  .desc { font-size: 11px; color: var(--muted); margin-top: 2px; }
-  .val-chip { font-size: 12px; font-weight: 700; color: #93c5fd; font-variant-numeric: tabular-nums; min-width: 58px; text-align: right; }
+  /* Grouped rows with hairline separators */
+  .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    min-height: 52px;
+    padding: 10px 0;
+  }
+  .row + .row, .slider-row + .row, .row + .slider-row, .slider-row + .slider-row {
+    border-top: 1px solid var(--divider);
+  }
+  .row-text { flex: 1; min-width: 0; }
+  .label {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--txt-1);
+  }
+  .desc {
+    font-size: 10.5px;
+    color: var(--txt-3);
+    margin-top: 2px;
+  }
+  .desc code {
+    font-family: inherit;
+    color: var(--txt-2);
+  }
+  .val-chip {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+    min-width: 58px;
+    text-align: right;
+  }
 
-  .slider-row { padding: 9px 0; }
-  .slider-row + .slider-row, .row + .slider-row, .slider-row + .row { border-top: 1px solid #1d2433; }
-  .slider-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
-  input[type="range"] { width: 100%; accent-color: var(--accent); height: 22px; margin: 0; }
+  .slider-row { padding: 12px 0; }
+  .slider-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    height: 36px;
+    margin: 2px 0 -4px;
+    cursor: pointer;
+  }
 
-  /* Toggle switch */
-  .switch { position: relative; display: inline-block; width: 42px; height: 24px; flex-shrink: 0; }
-  .switch input { opacity: 0; width: 0; height: 0; }
-  .track { position: absolute; inset: 0; background: #262e40; border-radius: 999px; transition: background 0.18s; cursor: pointer; }
-  .track::before { content: ""; position: absolute; height: 18px; width: 18px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: transform 0.18s; }
-  .switch input:checked + .track { background: var(--accent); }
-  .switch input:checked + .track::before { transform: translateX(18px); }
+  /* Accessible switch (44px tap wrapper) */
+  .switch {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    width: 48px;
+    height: 44px;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+  .track {
+    position: relative;
+    width: 44px;
+    height: 26px;
+    background: var(--surface-alt);
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-pill);
+    transition: background 0.18s ease, border-color 0.18s ease;
+  }
+  .track::before {
+    content: "";
+    position: absolute;
+    height: 20px;
+    width: 20px;
+    left: 2px;
+    top: 2px;
+    background: var(--txt-2);
+    border-radius: 50%;
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease;
+  }
+  .switch input:checked + .track {
+    background: var(--accent-tint);
+    border-color: var(--accent-stroke);
+  }
+  .switch input:checked + .track::before {
+    transform: translateX(18px);
+    background: var(--accent);
+  }
 
   select {
-    background: var(--card2); color: var(--text); border: 1px solid var(--border);
-    border-radius: 9px; padding: 7px 10px; font-size: 12.5px; font-weight: 500;
+    background: var(--surface-alt);
+    color: var(--txt-1);
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-control);
+    min-height: 40px;
+    padding: 0 10px;
+    font-size: 12.5px;
+    font-weight: 500;
   }
 
+  /* Buttons (44px floor, active press feedback) */
   .btn {
-    background: var(--accent); color: #fff; border: 0; border-radius: 11px;
-    padding: 11px 16px; font-size: 13.5px; font-weight: 600; cursor: pointer;
+    background: var(--accent);
+    color: var(--canvas);
+    border: 0;
+    border-radius: var(--r-control);
+    min-height: 44px;
+    padding: 0 16px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.12s ease, opacity 0.12s ease;
   }
-  .btn:active { opacity: 0.85; }
-  .btn.sec { background: #1e2536; color: var(--text); border: 1px solid var(--border); }
-  .btn.sm { padding: 5px 10px; font-size: 11px; border-radius: 8px; }
+  .btn:active { transform: scale(0.97); opacity: 0.88; }
+  .btn.sec {
+    background: var(--surface-alt);
+    color: var(--txt-1);
+    border: 1px solid var(--hairline);
+    font-weight: 600;
+  }
+  .btn.link {
+    background: transparent;
+    color: var(--txt-2);
+    border: 0;
+    min-height: 32px;
+    padding: 4px 8px;
+    font-size: 10.5px;
+    font-weight: 600;
+    border-radius: var(--r-inner);
+  }
+  .btn.link:active { background: var(--surface-alt); }
+
+  .link-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 54px;
+    padding: 10px 0;
+    text-decoration: none;
+    color: inherit;
+    transition: opacity 0.14s ease;
+  }
+  .link-row:active { opacity: 0.65; }
+  .link-row + .link-row { border-top: 1px solid var(--divider); }
+  .link-title { font-size: 14px; font-weight: 500; }
+  .link-title.accent { color: var(--accent); }
+  .link-arrow { font-size: 14px; color: var(--txt-3); padding-left: 12px; }
+
+  .note {
+    font-size: 12.5px;
+    color: var(--txt-2);
+    line-height: 1.45;
+    padding: 10px 0;
+  }
+  .note strong { color: var(--txt-1); font-weight: 600; }
+
+  pre.log {
+    margin: 4px 0 12px;
+    padding: 12px;
+    background: var(--canvas);
+    border: 1px solid var(--divider);
+    border-radius: var(--r-control);
+    font-size: 10.5px;
+    line-height: 1.45;
+    color: var(--txt-2);
+    max-height: 220px;
+    overflow: auto;
+    white-space: pre-wrap;
+    word-break: break-all;
+    font-variant-numeric: tabular-nums;
+  }
+  .hidden { display: none; }
+
+  .footer {
+    text-align: center;
+    font-size: 10.5px;
+    color: var(--txt-3);
+    padding: 4px 0 8px;
+  }
 
   .action-bar {
-    position: fixed; left: 0; right: 0; bottom: 0;
-    background: rgba(11,14,20,0.92); backdrop-filter: blur(8px);
-    border-top: 1px solid var(--border); padding: 10px 14px;
-    display: flex; gap: 10px; z-index: 50;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--nav);
+    border-top: 1px solid var(--hairline);
+    padding: 10px 16px calc(env(safe-area-inset-bottom, 0px) + 10px);
+    display: flex;
+    gap: 10px;
+    z-index: 50;
   }
   .action-bar .btn { flex: 1; }
   .action-bar .btn.sec { flex: 0 0 auto; }
 
-  .note { font-size: 11px; color: var(--muted); line-height: 1.45; }
-  .note b { color: #cbd5e1; }
-  pre.log {
-    margin: 8px 0 0; padding: 10px; background: #090c11; border: 1px solid #1c2230;
-    border-radius: 9px; font-size: 10.5px; line-height: 1.45; color: #9fb0cc;
-    max-height: 220px; overflow: auto; white-space: pre-wrap; word-break: break-all;
-  }
-  .hidden { display: none; }
   #toast {
-    position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%);
-    background: #1e293b; color: #f8fafc; border: 1px solid #334155;
-    padding: 8px 16px; border-radius: 999px; font-size: 12px; font-weight: 500;
-    display: none; z-index: 99; box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+    position: fixed;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 74px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--surface-alt);
+    color: var(--txt-1);
+    border: 1px solid var(--hairline);
+    padding: 9px 16px;
+    border-radius: var(--r-pill);
+    font-size: 12.5px;
+    font-weight: 500;
+    display: none;
+    z-index: 99;
   }
 </style>
 </head>
@@ -114,68 +431,73 @@
 <div class="header">
   <div>
     <h1>Agate GPU Smoothness</h1>
-    <div class="sub" id="drvLine">MT6893 · Mali-G77 MC9 · r32p1</div>
+    <div class="sub" id="drvLine">Xiaomi 11T · MT6893 · Mali-G77 MC9</div>
   </div>
   <span class="badge" id="statusBadge">Loading</span>
 </div>
 
-<div class="card">
-  <div class="card-title">
-    <span>Live Monitor</span>
-    <button class="btn sec sm" id="pollBtn">Pause</button>
-  </div>
-  <div class="stats">
-    <div class="stat">
-      <div class="stat-lbl">GPU Clock</div>
-      <div class="stat-val" id="gpuFreq">-- MHz</div>
-      <div class="stat-sub" id="gpuOpp">OPP -- · max 886</div>
+<div class="sec-head">
+  <span class="sec-lbl">Live Monitor</span>
+  <button class="btn link" id="pollBtn">Pause</button>
+</div>
+<div class="group">
+  <div class="metrics">
+    <div>
+      <div class="metric-lbl">GPU Clock</div>
+      <div class="metric-val" id="gpuFreq">-- MHz</div>
+      <div class="metric-sub" id="gpuOpp">OPP -- · max 886</div>
       <div class="bar-bg"><div class="bar-fill" id="gpuLoadBar"></div></div>
     </div>
-    <div class="stat">
-      <div class="stat-lbl">GPU Load</div>
-      <div class="stat-val" id="gpuLoad">-- %</div>
-      <div class="stat-sub" id="cpuClks">CPU -- / -- / --</div>
+    <div>
+      <div class="metric-lbl">GPU Load</div>
+      <div class="metric-val" id="gpuLoad">-- %</div>
+      <div class="metric-sub" id="cpuClks">CPU -- / -- / --</div>
       <div class="bar-bg"><div class="bar-fill" id="gpuUtilBar"></div></div>
     </div>
   </div>
   <div class="temps">
-    <div class="temp-pill"><div class="t-lbl">CPU</div><div class="t-val" id="tCpu">--°C</div></div>
-    <div class="temp-pill"><div class="t-lbl">AP</div><div class="t-val" id="tAp">--°C</div></div>
-    <div class="temp-pill"><div class="t-lbl">Battery</div><div class="t-val" id="tBat">--°C</div></div>
+    <div class="temp-item"><div class="t-lbl">BODY</div><div class="t-val" id="tBody">--°C</div></div>
+    <div class="temp-item"><div class="t-lbl">BAT</div><div class="t-val" id="tBat">--°C</div></div>
+    <div class="temp-item"><div class="t-lbl">AP</div><div class="t-val" id="tAp">--°C</div></div>
+    <div class="temp-item"><div class="t-lbl">CPU</div><div class="t-val" id="tCpu">--°C</div></div>
   </div>
 </div>
 
-<div class="card">
-  <div class="card-title"><span>Profile Preset</span><span id="activeProfLbl" style="color:#93c5fd;text-transform:none;letter-spacing:0;">Balanced</span></div>
-  <div class="presets">
-    <div class="preset" data-prof="stock" id="p_stock">
+<div class="sec-head">
+  <span class="sec-lbl">Profile Preset</span>
+  <span class="sec-meta" id="activeProfLbl">Balanced</span>
+</div>
+<div class="group" style="padding: 8px;">
+  <div class="seg">
+    <button type="button" class="preset" data-prof="stock" id="p_stock">
       <div class="p-name">Stock</div>
-      <div class="p-desc">OEM defaults</div>
-    </div>
-    <div class="preset" data-prof="balanced" id="p_balanced">
+      <div class="p-desc">OEM default</div>
+    </button>
+    <button type="button" class="preset" data-prof="balanced" id="p_balanced">
       <div class="p-name">Balanced</div>
       <div class="p-desc">Recommended</div>
-    </div>
-    <div class="preset" data-prof="gaming" id="p_gaming">
+    </button>
+    <button type="button" class="preset" data-prof="gaming" id="p_gaming">
       <div class="p-name">Gaming</div>
       <div class="p-desc">Fast ramp</div>
-    </div>
+    </button>
   </div>
 </div>
 
-<div class="card">
-  <div class="card-title"><span>MTK GED &amp; GPU DVFS</span></div>
-
+<div class="sec-head">
+  <span class="sec-lbl">MTK GED &amp; GPU DVFS</span>
+</div>
+<div class="group flush">
   <div class="row">
-    <div>
+    <div class="row-text">
       <div class="label">Auto-Reassert vs PowerHAL</div>
-      <div class="desc" id="reassertDesc">Checks every 10s &amp; restores drifted GED/schedutil knobs</div>
+      <div class="desc" id="reassertDesc">Checks every 10s and restores drifted knobs</div>
     </div>
     <label class="switch"><input type="checkbox" id="auto_reassert" checked><span class="track"></span></label>
   </div>
 
   <div class="row">
-    <div>
+    <div class="row-text">
       <div class="label">GED Game Mode</div>
       <div class="desc"><code>gx_game_mode</code> · game scheduling heuristic</div>
     </div>
@@ -183,7 +505,7 @@
   </div>
 
   <div class="row">
-    <div>
+    <div class="row-text">
       <div class="label">GED Smart Boost</div>
       <div class="desc"><code>ged_smart_boost</code> · boost under frame pressure</div>
     </div>
@@ -191,7 +513,7 @@
   </div>
 
   <div class="row">
-    <div>
+    <div class="row-text">
       <div class="label">GED GPU Boost</div>
       <div class="desc"><code>boost_gpu_enable</code> · allow GPU frequency boost</div>
     </div>
@@ -230,12 +552,12 @@
       <span class="label">Mali DVFS Period</span>
       <span class="val-chip" id="v_dvfs_period">50 ms</span>
     </div>
-    <div class="desc">Polling interval — lower reacts faster (stock: 100 ms)</div>
+    <div class="desc">Polling interval; lower reacts faster (stock: 100 ms)</div>
     <input type="range" id="dvfs_period" min="20" max="150" step="10" value="50">
   </div>
 
   <div class="row">
-    <div>
+    <div class="row-text">
       <div class="label">GPU Boost Floor</div>
       <div class="desc"><code>custom_boost_gpu_freq</code> · minimum boost OPP</div>
     </div>
@@ -249,9 +571,11 @@
   </div>
 </div>
 
-<div class="card">
-  <div class="card-title"><span>CPU Schedutil (Big &amp; Prime)</span></div>
-  <div class="slider-row" style="padding-top:0;">
+<div class="sec-head">
+  <span class="sec-lbl">CPU Schedutil (Big &amp; Prime)</span>
+</div>
+<div class="group flush">
+  <div class="slider-row">
     <div class="slider-head">
       <span class="label">Up Rate Limit</span>
       <span class="val-chip" id="v_cpu_up">500 µs</span>
@@ -269,21 +593,43 @@
   </div>
 </div>
 
-<div class="card">
-  <div class="card-title" style="margin-bottom:4px;">
-    <span>Safety &amp; Boot Log</span>
-    <button class="btn sec sm" id="logToggleBtn">Show Log</button>
-  </div>
+<div class="sec-head">
+  <span class="sec-lbl">Safety &amp; Boot Log</span>
+  <button class="btn link" id="logToggleBtn">Show Log</button>
+</div>
+<div class="group flush">
   <div class="note">
-    All thermal &amp; battery limiters (<b>gpufreq_limit_table</b>, <b>mi_thermald</b>) remain enabled.
-    Disable this module in KernelSU-Next and reboot to revert everything to stock.
+    All thermal and battery limiters (<strong>gpufreq_limit_table</strong>, <strong>mi_thermald</strong>) remain enabled.
+    Disable this module in KernelSU-Next and reboot to revert to stock.
   </div>
   <pre class="log hidden" id="logBox">Loading...</pre>
 </div>
 
+<div class="sec-head">
+  <span class="sec-lbl">About &amp; Support</span>
+</div>
+<div class="group flush">
+  <a class="link-row" href="https://ko-fi.com/kagiyama" target="_blank" rel="noopener">
+    <div>
+      <div class="link-title accent">Support on Ko-fi</div>
+      <div class="desc">ko-fi.com/kagiyama</div>
+    </div>
+    <span class="link-arrow">↗</span>
+  </a>
+  <a class="link-row" href="https://github.com/KagiyamaKai/AgateTurboSuite" target="_blank" rel="noopener">
+    <div>
+      <div class="link-title">@kagiyama on GitHub</div>
+      <div class="desc">github.com/KagiyamaKai/AgateTurboSuite</div>
+    </div>
+    <span class="link-arrow">↗</span>
+  </a>
+</div>
+
+<div class="footer">Agate GPU Smoothness · v1.0.0 · Xiaomi 11T Only</div>
+
 <div class="action-bar">
-  <button class="btn sec" id="resetBtn">Reset Stock</button>
-  <button class="btn" id="applyBtn">Save &amp; Apply</button>
+  <button type="button" class="btn sec" id="resetBtn">Reset Stock</button>
+  <button type="button" class="btn" id="applyBtn">Save &amp; Apply</button>
 </div>
 
 <div id="toast">Applied</div>
@@ -426,7 +772,7 @@ async function saveAndApply(profName) {
     const badge = document.getElementById('statusBadge');
     badge.textContent = profile === 'stock' ? 'Stock' : 'Active';
     badge.classList.toggle('off', profile === 'stock');
-    toast('Saved & applied (' + profile + ')');
+    toast('Saved and applied (' + profile + ')');
     await pollStats();
     if (!document.getElementById('logBox').classList.contains('hidden')) await loadLog();
   } else {
@@ -451,7 +797,6 @@ async function loadInitial() {
     echo "AR=$(grep '^AUTO_REASSERT=' ${CFG} 2>/dev/null | cut -d= -f2)"
     echo "DPID=$(cat ${PIDFILE} 2>/dev/null)"
     echo "DCNT=$(cat ${STATFILE} 2>/dev/null)"
-    echo "VK=$(getprop ro.hardware.vulkan)"
     echo "GI=$(cat /sys/class/misc/mali0/device/gpuinfo 2>/dev/null)"
   `);
   const badge = document.getElementById('statusBadge');
@@ -465,13 +810,17 @@ async function loadInitial() {
     const idx = l.indexOf('=');
     if (idx > 0) map[l.slice(0, idx).trim()] = l.slice(idx + 1).trim();
   });
+  let stepDec = map.ST || '4';
+  if (/^[0-9a-fA-F]+$/.test(stepDec) && /[a-fA-F]/.test(stepDec)) {
+    stepDec = String(parseInt(stepDec, 16));
+  }
   const live = {
     auto_reassert: (map.AR !== undefined && map.AR !== '') ? map.AR : (map.PR === 'stock' ? 0 : 1),
     gx_game_mode: map.GX || 0,
     ged_smart_boost: map.SB || 0,
     boost_gpu_enable: map.BE || 0,
     g_fb_dvfs_threshold: map.TH || 80,
-    loading_base_dvfs_step: map.ST || 4,
+    loading_base_dvfs_step: stepDec,
     timer_base_dvfs_margin: map.TM || 30,
     dvfs_period: map.DP || 100,
     cpu_up: map.CU || 1000,
@@ -485,14 +834,12 @@ async function loadInitial() {
   badge.textContent = prof === 'stock' ? 'Stock' : 'Active';
   badge.classList.toggle('off', prof === 'stock');
   if (map.GI) {
-    document.getElementById('drvLine').textContent = `MT6893 · ${map.GI.replace(/\s+0x.*/, '')} · Vulkan 1.1`;
+    document.getElementById('drvLine').textContent = `Xiaomi 11T · MT6893 · ${map.GI.replace(/\s+0x.*/, '')}`;
   }
   const rd = document.getElementById('reassertDesc');
-  if (map.DPID) {
-    rd.textContent = `Guard running · restored ${map.DCNT || 0}× since boot`;
-  } else {
-    rd.textContent = 'Checks every 10s & restores drifted GED/schedutil knobs';
-  }
+  rd.textContent = map.DPID
+    ? `Guard running · restored ${map.DCNT || 0}× since boot`
+    : 'Checks every 10s and restores drifted knobs';
 }
 
 async function pollStats() {
@@ -510,6 +857,7 @@ async function pollStats() {
         battery)  echo "TB=$(cat "$z/temp" 2>/dev/null)" ;;
       esac
     done
+    echo "BD=$(cat /sys/class/thermal/thermal_message/board_sensor_temp 2>/dev/null)"
     echo "DPID=$(cat ${PIDFILE} 2>/dev/null)"
     echo "DCNT=$(cat ${STATFILE} 2>/dev/null)"
   `);
@@ -534,16 +882,21 @@ async function pollStats() {
     document.getElementById('gpuUtilBar').style.width = Math.max(0, Math.min(100, load)) + '%';
   }
   const fG = x => x ? (parseInt(x, 10) / 1e6).toFixed(2) : '--';
-  document.getElementById('cpuClks').textContent = `CPU ${fG(m.C0)} / ${fG(m.C4)} / ${fG(m.C7)} GHz`;
-  const fT = x => x ? (parseInt(x, 10) / 1000).toFixed(1) + '°C' : '--°C';
-  document.getElementById('tCpu').textContent = fT(m.TC);
-  document.getElementById('tAp').textContent = fT(m.TA);
+  document.getElementById('cpuClks').textContent = `${fG(m.C0)} / ${fG(m.C4)} / ${fG(m.C7)} GHz`;
+  const fT = x => {
+    const n = parseInt(x, 10);
+    if (!n || n <= 0) return '--°C';
+    return (n > 200 ? n / 1000 : n).toFixed(0) + '°C';
+  };
+  document.getElementById('tBody').textContent = fT(m.BD || m.TB);
   document.getElementById('tBat').textContent = fT(m.TB);
+  document.getElementById('tAp').textContent = fT(m.TA);
+  document.getElementById('tCpu').textContent = fT(m.TC);
   const rd = document.getElementById('reassertDesc');
   if (rd) {
     rd.textContent = m.DPID
       ? `Guard running · restored ${m.DCNT || 0}× since boot`
-      : 'Checks every 10s & restores drifted GED/schedutil knobs';
+      : 'Checks every 10s and restores drifted knobs';
   }
 }
 
@@ -565,7 +918,7 @@ document.querySelectorAll('.preset').forEach(el => {
     const name = el.dataset.prof;
     fillForm(PRESETS[name]);
     setPresetHighlight(name);
-    toast(name.charAt(0).toUpperCase() + name.slice(1) + ' selected — tap Save & Apply');
+    toast(name.charAt(0).toUpperCase() + name.slice(1) + ' selected. Tap Save & Apply.');
   };
 });
 
