@@ -17,9 +17,13 @@ Lightweight, zero-dependency Java Android gaming suite (`com.kagiyama.gameTurbo`
 | :---: | :---: |
 | <img src="screenshots/home.png" width="260" alt="Home screen" /> | <img src="screenshots/sidebar.png" width="260" alt="Floating sidebar" /> |
 
-| Guard (ProcessGuard) | Fixes (Sensors & Display) |
+| Guard (ProcessGuard) | Fixes (Sensors & Support) |
 | :---: | :---: |
 | <img src="screenshots/guard.png" width="260" alt="Guard tab" /> | <img src="screenshots/fixes.png" width="260" alt="Fixes tab" /> |
+
+| Companion Module WebUI (`agate_gpu_smooth`) |
+| :---: |
+| <img src="screenshots/webui.png" width="280" alt="Module WebUI" /> |
 
 ## Features
 - **Home** — Live telemetry (`BODY` / `CPU` | `120 Hz / FPS` | `BATTERY` / `AP / GPU`) with `tnum` tabular numerals, `Stock | Balanced | Gaming` segmented rail, Start/Preview Sidebar, and Smart Boost
